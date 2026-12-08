@@ -18,7 +18,7 @@ package uk.gov.hmrc.perftests.bai
 
 import uk.gov.hmrc.performance.simulation.PerformanceTestRunner
 import uk.gov.hmrc.perftests.bai.GatewayRequests.checkWatchListViaGateway
-import uk.gov.hmrc.perftests.bai.InsightsRequests.{checkWatchListThroughProxy, checkWatchListThroughProxyWithRoute}
+import uk.gov.hmrc.perftests.bai.InsightsRequests.{checkGraphInsightsDisabledThroughProxy, checkGraphInsightsThroughProxy, checkUnavailableGraphDistanceThroughProxy, checkWatchListThroughProxy, checkWatchListThroughProxyWithRoute}
 import uk.gov.hmrc.perftests.bai.IppRequests.{checkAccountThroughIppProxy, checkAccountThroughIppProxyWithInsightsRoute}
 
 class BAISimulation extends PerformanceTestRunner {
@@ -31,6 +31,15 @@ class BAISimulation extends PerformanceTestRunner {
 
   setup("check-watch-list-through-proxy-with-route", "Check watch list through proxy with route") withRequests
     checkWatchListThroughProxyWithRoute
+
+  setup("check-graph-insights-through-proxy", "Check graph insights through proxy") withRequests
+    checkGraphInsightsThroughProxy
+
+  setup("check-graph-insights-disabled-through-proxy", "Check graph insights disabled through proxy") withRequests
+    checkGraphInsightsDisabledThroughProxy
+
+  setup("check-unavailable-graph-distance-through-proxy", "Check unavailable graph distance through proxy") withRequests
+    checkUnavailableGraphDistanceThroughProxy
 
   setup("check-account-through-ipp-proxy", "Check account through ipp proxy") withRequests
     checkAccountThroughIppProxy
