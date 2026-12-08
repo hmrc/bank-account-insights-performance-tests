@@ -11,6 +11,15 @@ Specifically
 |bank_account_ipp.csv| ipp relationship data|
 |bank_account_reject.csv| watchlist data|
 |accounts.csv|used to drive the watchlist simulation|
+|graph-accounts.csv|seeded graph account and expected hop count|
+|graph-unavailable-accounts.csv|account without graph data|
+
+The graph journeys are opt-in. Enable graph insights in Bank Account Insights
+and seed the account in `graph-accounts.csv` with the listed hop count and on
+the watchlist. Ensure the account in `graph-unavailable-accounts.csv` is absent
+from both the graph and the watchlist. Select
+`bank-account-graph-insights-simulation` and
+`bank-account-graph-distance-unavailable-simulation` using `journeysToRun`.
 
 
 ### Current Volumetrics (JPS config)

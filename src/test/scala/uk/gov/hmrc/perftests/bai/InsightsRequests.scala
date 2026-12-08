@@ -54,4 +54,62 @@ object InsightsRequests extends ServicesConfiguration {
       .check(status.is(200))
       .check(jsonPath("$.riskScore").is("#{riskScore}"))
       .check(jsonPath("$.reason").is("#{reason}"))
+
+  val checkGraphInsightsThroughProxy: HttpRequestBuilder =
+    http("Check account with graph insights")
+      .post(s"$baseUrl/check/insights")
+      .header(HttpHeaderNames.ContentType, "application/json")
+      .header(HttpHeaderNames.UserAgent, "bai-performance-tests")
+      .body(StringBody("""|{
+           |  "sortCode": "#{sortCode}",
+           |  "accountNumber": "#{accountNumber}",
+           |  "includeGraphInsights": true
+           |}
+           |""".stripMargin))
+      .asJson
+      .check(status.is(200))
+      .check(jsonPath("$.riskScore").is("#{riskScore}"))
+      .check(jsonPath("$.reason").is("#{reason}"))
+      .check(jsonPath("$.graphData.hops").is("#{hops}"))
+      .check(jsonPath("$.graphData.avgHops").is("#{avgHops}"))
+      .check(
+        jsonPath("$.graphData.reasons[*]").findAll
+          .transform(_.exists(_.contains("has been previously marked as Fraud.")))
+          .is(true)
+      )
+
+  val checkGraphInsightsDisabledThroughProxy: HttpRequestBuilder =
+    http("Check account with graph insights disabled")
+      .post(s"$baseUrl/check/insights")
+      .header(HttpHeaderNames.ContentType, "application/json")
+      .header(HttpHeaderNames.UserAgent, "bai-performance-tests")
+      .body(StringBody("""|{
+           |  "sortCode": "#{sortCode}",
+           |  "accountNumber": "#{accountNumber}",
+           |  "includeGraphInsights": false
+           |}
+           |""".stripMargin))
+      .asJson
+      .check(status.is(200))
+      .check(jsonPath("$.riskScore").is("#{riskScore}"))
+      .check(jsonPath("$.reason").is("#{reason}"))
+      .check(jsonPath("$.graphData").notExists)
+
+  val checkUnavailableGraphDistanceThroughProxy: HttpRequestBuilder =
+    http("Check account with unavailable graph distance")
+      .post(s"$baseUrl/check/insights")
+      .header(HttpHeaderNames.ContentType, "application/json")
+      .header(HttpHeaderNames.UserAgent, "bai-performance-tests")
+      .body(StringBody("""|{
+           |  "sortCode": "#{sortCode}",
+           |  "accountNumber": "#{accountNumber}",
+           |  "includeGraphInsights": true
+           |}
+           |""".stripMargin))
+      .asJson
+      .check(status.is(200))
+      .check(jsonPath("$.riskScore").is("#{riskScore}"))
+      .check(jsonPath("$.reason").is("#{reason}"))
+      .check(jsonPath("$.graphData.reasons[0]").exists)
+      .check(jsonPath("$.graphData.hops").notExists)
 }
